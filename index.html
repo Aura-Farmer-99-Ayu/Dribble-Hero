@@ -31,7 +31,7 @@
 
   .menu { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-content: safe center; align-items: center; gap: 0 calc(4 * var(--u)); text-align: left;
     padding-left: max(calc(7 * var(--u)), calc(env(safe-area-inset-left, 0px) + 24px)); padding-right: max(calc(7 * var(--u)), calc(env(safe-area-inset-right, 0px) + 24px)); }
-  .tag { margin: 0 0 clamp(8px, calc(2.5 * var(--v)), 18px); font: 700 clamp(10px, calc(1.5 * var(--u)), 15px)/1.5 var(--font-body); letter-spacing: .38em; text-transform: uppercase; color: var(--lime); }
+  .tag { margin: 0 0 clamp(8px, calc(2.5 * var(--v)), 18px); font: 500 clamp(13px, calc(1.7 * var(--u)), 17px)/1.4 var(--font-body); color: var(--lime); }
   .title { margin: 0; white-space: nowrap; font: 400 clamp(40px, min(calc(7.8 * var(--u)), calc(24 * var(--v))), 130px)/.92 var(--font-title); letter-spacing: .01em; text-shadow: .06em .07em 0 #0a2d17; }
   .sub { margin: clamp(10px, calc(3 * var(--v)), 22px) 0 0; max-width: 20em; font: 400 clamp(15px, calc(2 * var(--u)), 22px)/1.4 var(--font-body); color: #e6efe0; }
   .panel { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -45,7 +45,7 @@
   .how { max-width: 360px; margin: 0; color: #c7d6c8; font-size: 14px; line-height: 1.5; text-align: left; }
   .meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 20px; color: var(--muted); font-size: 13px; }
   .meta b { color: var(--chalk); margin-left: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .link { margin-left: 10px; font: 700 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); background: none; border: 0; border-bottom: 1.5px solid var(--lime); padding: 6px 2px; cursor: pointer; }
+  .link { margin-left: 10px; font: 700 13px var(--font-body); color: var(--lime); background: none; border: 0; border-bottom: 1.5px solid var(--lime); padding: 6px 2px; cursor: pointer; }
 
 
   .login h2, .gate h2 { margin: 0; font: 400 clamp(30px, 6vw, 48px)/1 var(--font-title); text-shadow: .06em .07em 0 #0a2d17; }
@@ -99,7 +99,7 @@
   <input class="field" id="nameIn" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Player name">
   <p class="err" id="loginErr" role="alert"></p>
   <div class="btns"><button class="btn main" id="loginBtn" type="button">Log in</button></div>
-  <p class="note">Your name is visible only to the game owner. The leaderboard shows scores only.</p>
+  <p class="note">Your name and best score show on the public leaderboard.</p>
 </div>
 <div class="ov gate off" id="gate" role="dialog" aria-label="Enable landscape mode">
   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="4"/><path d="M21 38h6"/></svg>
@@ -142,7 +142,7 @@
         var w = (best > 0 && (!d || d.name !== player || best > rb)) ? ref.set({ name: player, best: best, at: Date.now() }) : Promise.resolve();
         return w.then(function () {
           var bref = r.db.collection('board').doc(r.id);
-          return bref.get().then(function (bs) { var bd = bs.exists ? bs.data() : null; if (best > 0 && (!bd || best > (+bd.best || 0))) return bref.set({ best: best }); });
+          return bref.get().then(function (bs) { var bd = bs.exists ? bs.data() : null; var hi = Math.max(best, bd ? +bd.best || 0 : 0); if (best > 0 && (!bd || hi > (+bd.best || 0) || bd.name !== player)) return bref.set({ name: player, best: hi }); });
         });
       });
     }).catch(function () {});
